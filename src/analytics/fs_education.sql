@@ -60,6 +60,7 @@ select idUsuario,
        idRecompensa as descAtividade,
        max(dtRecompensa) as dtCriacao
 from recompensas_usuarios
+where dtRecompensa < '2026-02-17'
 group by idUsuario
 
 UNION ALL
@@ -68,6 +69,7 @@ SELECT idUsuario,
        descNomeHabilidade as descAtividade,
        max(dtCriacao) as dtCriacao
 from habilidades_usuarios
+where dtCriacao < '2026-02-17'
 group by idUsuario
 
 UNION ALL
@@ -76,6 +78,7 @@ select idUsuario,
        descSlugCurso as descAtividade,
        max(dtCriacao) as dtCriacao
 from cursos_episodios_completos
+where dtCriacao < '2026-02-17'
 group by idUsuario
 ),
 
@@ -83,12 +86,45 @@ tb_ultima_atividade as (
 select idUsuario,
        min(julianday('2026-02-18') - julianday(dtCriacao)) as qtdeDiasUltimaAtividade
 from tb_atividade
-group by idUsuario)
+group by idUsuario),
 
-select t1.*,
+tb_join as (
+select t3.idTMWCliente as idCliente,
+       t1.qtdeCursosCompletos,
+       t1.qtdeCursosIncompletos,
+       t1.carreira,
+       t1.coletaDados2024,
+       t1.dsDatabricks2024,
+       t1.dsPontos2024,
+       t1.estatistica2024,
+       t1.estatistica2025,
+       t1.github2024,
+       t1.github2025,
+       t1.iaCanal2025,
+       t1.lagoMago2024,
+       t1.loyaltyPredict2025,
+    t1.machineLearning2025,
+    t1.matchMakingTrampardeCasa2024,
+    t1.ml2024,
+    t1.mlFlow2025,
+    t1.nekt2025,
+    t1.pandas2024,
+    t1.pandas2025,
+    t1.python2024,
+    t1.python2025,
+    t1.speedf1,
+    t1.sql2020,
+    t1.sql2025,
+    t1.streamlit2025,
+    t1.tramparLakehouse2024,
+    t1.tseAnalytics2024,
        t2.qtdeDiasUltimaAtividade
 from tb_pct_cursos_pivot as t1
 left join tb_ultima_atividade as t2
 on t1.idUsuario = t2.idUsuario
 inner join usuarios_tmw as t3
-on t1.idUsuario = t3.idUsuario
+on t1.idUsuario = t3.idUsuario)
+
+select date('2026-02-18', '-1 day') as dtRef,
+       *
+from tb_join
